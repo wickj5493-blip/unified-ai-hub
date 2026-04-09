@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unified AI Hub</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#0a0a0f;--surface:#13131a;--surface2:#1c1c27;--border:rgba(255,255,255,0.07);--border-h:rgba(255,255,255,0.15);
+--text:#f0f0f5;--muted:#8888aa;--accent:#7c6aff;--accent2:#ff6ac1;--accent3:#00e5c0;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+.hero{text-align:center;padding:60px 20px 40px;position:relative;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none}
+.o1{width:460px;height:460px;background:rgba(124,106,255,.18);top:-200px;left:50%;transform:translateX(-60%)}
+.o2{width:320px;height:320px;background:rgba(255,106,193,.12);top:-80px;right:4%}
+.o3{width:280px;height:280px;background:rgba(0,229,192,.1);bottom:-80px;left:4%}
+
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(124,106,255,.15);border:1px solid rgba(124,106,255,.3);border-radius:100px;padding:5px 14px;font-size:12px;color:#b8afff;margin-bottom:20px;position:relative;z-index:1}
+.dot{width:6px;height:6px;border-radius:50%;background:#7c6aff;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
+
+.hero h1{font-size:clamp(32px,6vw,64px);font-weight:800;line-height:1.05;position:relative;z-index:1;background:linear-gradient(135deg,#f0f0f5 30%,#b8afff 70%,#ff6ac1 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:12px}
+.hero p{font-size:16px;color:var(--muted);max-width:480px;margin:0 auto 32px;line-height:1.6;position:relative;z-index:1}
+
+.stats{display:flex;justify-content:center;gap:36px;flex-wrap:wrap;margin-bottom:32px;position:relative;z-index:1}
+.stat{text-align:center}
+.stat-num{font-size:26px;font-weight:700;color:var(--text)}
+.stat-label{font-size:11px;color:var(--muted);margin-top:2px}
+
+.search-wrap{position:relative;max-width:500px;margin:0 auto;z-index:1}
+.search-wrap svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.4;pointer-events:none}
+#search{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:100px;padding:12px 18px 12px 42px;font-size:14px;color:var(--text);font-family:inherit;outline:none;transition:border-color .2s,box-shadow .2s}
+#search::placeholder{color:var(--muted)}
+#search:focus{border-color:rgba(124,106,255,.5);box-shadow:0 0 0 3px rgba(124,106,255,.1)}
+
+.nav-tabs{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:24px 20px 0;position:relative;z-index:1}
+.nav-tab{background:var(--surface);border:1px solid var(--border);border-radius:100px;padding:7px 18px;font-size:13px;color:var(--muted);cursor:pointer;transition:all .2s;font-family:inherit}
+.nav-tab:hover{border-color:var(--border-h);color:var(--text)}
+.nav-tab.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+
+main{max-width:1280px;margin:0 auto;padding:0 20px 60px;position:relative;z-index:1}
+
+.view{display:none}
+.view.active{display:block}
+
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin:28px 0 20px;justify-content:center}
+.filter-btn{background:var(--surface);border:1px solid var(--border);border-radius:100px;padding:7px 16px;font-size:12.5px;color:var(--muted);cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:5px;font-family:inherit}
+.filter-btn:hover{border-color:var(--border-h);color:var(--text)}
+.filter-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.fcnt{background:rgba(255,255,255,.15);border-radius:100px;padding:1px 7px;font-size:10px}
+.filter-btn.active .fcnt{background:rgba(255,255,255,.25)}
+
+.sec-label{font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:32px}
+.ai-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;text-decoration:none;transition:transform .2s,border-color .2s,background .2s;position:relative;overflow:hidden;animation:fadeUp .35s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.ai-card:hover{transform:translateY(-3px);border-color:var(--border-h);background:var(--surface2)}
+.ai-logo{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.ai-name{font-size:13px;font-weight:600;color:var(--text);text-align:center}
+.ai-desc{font-size:11px;color:var(--muted);text-align:center;line-height:1.4}
+.ai-tag{font-size:10px;padding:3px 9px;border-radius:100px;font-weight:500;border:1px solid}
+
+.empty{text-align:center;padding:60px 0;color:var(--muted);display:none}
+.empty h3{font-size:18px;margin-bottom:6px;color:var(--text)}
+
+.chat-panel{margin-top:24px}
+.chat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-bottom:14px}
+.chat-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.chat-hdr{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.m-info{display:flex;align-items:center;gap:8px}
+.m-icon{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.m-name{font-size:13px;font-weight:600}
+.m-sub{font-size:11px;color:var(--muted)}
+.mbadge{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600}
+.b-free{background:#1a2e1a;color:#4ade80;border:1px solid #2a4a2a}
+.b-pro{background:#1a1a30;color:#b8afff;border:1px solid #2a2a50}
+.b-api{background:#2a1a0a;color:#fbbf24;border:1px solid #4a2a0a}
+.chat-body{flex:1;padding:10px;min-height:150px;max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;scrollbar-width:thin;scrollbar-color:var(--surface2) transparent}
+.chat-body::-webkit-scrollbar{width:3px}
+.chat-body::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:2px}
+.msg{max-width:84%;padding:7px 10px;border-radius:10px;font-size:12px;line-height:1.5}
+.msg.u{align-self:flex-end;background:var(--accent);color:#fff;border-radius:10px 10px 2px 10px}
+.msg.a{align-self:flex-start;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:10px 10px 10px 2px}
+.typing{display:flex;gap:3px;align-items:center;padding:7px 10px;align-self:flex-start}
+.typing span{width:5px;height:5px;border-radius:50%;background:var(--muted);animation:blink 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{transform:scale(.7);opacity:.4}40%{transform:scale(1);opacity:1}}
+.input-row{padding:9px 10px;border-top:1px solid var(--border);display:flex;gap:6px;align-items:flex-end}
+.cinput{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:12px;color:var(--text);outline:none;font-family:inherit;resize:none;min-height:32px;max-height:72px}
+.cinput::placeholder{color:var(--muted)}
+.cinput:focus{border-color:rgba(124,106,255,.5)}
+.sbtn{width:30px;height:30px;border-radius:7px;background:var(--accent);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:opacity .2s}
+.sbtn:hover{opacity:.85}
+.sbtn svg{width:13px;height:13px;fill:#fff}
+.bcast-bar{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;display:flex;gap:8px;align-items:center}
+.minput{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:13px;color:var(--text);outline:none;font-family:inherit}
+.minput::placeholder{color:var(--muted)}
+.minput:focus{border-color:rgba(124,106,255,.5)}
+.bbtn{padding:8px 16px;background:var(--accent);border:none;border-radius:8px;color:#fff;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;transition:opacity .2s}
+.bbtn:hover{opacity:.85}
+
+.compare-wrap{margin-top:24px}
+.cmp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:20px}
+.cmp-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center}
+.cmp-val{font-size:22px;font-weight:700;color:var(--accent);margin-bottom:4px}
+.cmp-lbl{font-size:11px;color:var(--muted)}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+.bar-lbl{font-size:11px;color:var(--muted);width:56px;text-align:right;flex-shrink:0}
+.bar-track{flex:1;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width .7s ease}
+.bar-score{font-size:11px;color:var(--muted);min-width:24px}
+
+.prompts-wrap{margin-top:24px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.chip{padding:6px 14px;background:var(--surface);border:1px solid var(--border);border-radius:100px;font-size:12px;color:var(--text);cursor:pointer;transition:all .15s;font-family:inherit}
+.chip:hover{border-color:rgba(124,106,255,.5);background:rgba(124,106,255,.08);color:#b8afff}
+.add-row{display:flex;gap:8px;margin-top:14px}
+
+footer{text-align:center;padding:30px 20px;border-top:1px solid var(--border);color:var(--muted);font-size:13px}
+
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:3px}
+
+@media(max-width:600px){
+  .hero{padding:48px 14px 30px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+  .stats{gap:20px}
+  .chat-grid{grid-template-columns:1fr}
+  .cmp-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+  <div class="orb o3"></div>
+  <div class="hero-badge"><span class="dot"></span> 32 AI Tools in One Place</div>
+  <h1>Unified AI Hub</h1>
+  <p>Every powerful AI tool you need — curated, organized, and one click away.</p>
+  <div class="stats">
+    <div class="stat"><div class="stat-num" id="total-count">32</div><div class="stat-label">Total Tools</div></div>
+    <div class="stat"><div class="stat-num">7</div><div class="stat-label">Categories</div></div>
+    <div class="stat"><div class="stat-num" id="visible-count">32</div><div class="stat-label">Showing</div></div>
+  </div>
+  <div class="search-wrap">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="search" placeholder="Search AI tools..." oninput="renderDir()" autocomplete="off">
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchView('directory',this)">Directory</button>
+    <button class="nav-tab" onclick="switchView('chat',this)">AI Chat</button>
+    <button class="nav-tab" onclick="switchView('compare',this)">Compare</button>
+    <button class="nav-tab" onclick="switchView('prompts',this)">Prompts</button>
+  </div>
+</div>
+
+<main>
+  <div id="view-directory" class="view active">
+    <div class="filters" id="filters"></div>
+    <div id="sections"></div>
+    <div class="empty" id="empty"><h3>No tools found</h3><p>Try a different search or category.</p></div>
+  </div>
+
+  <div id="view-chat" class="view">
+    <div class="chat-panel">
+      <div class="sec-label">Live AI chat — talk to each model individually or broadcast to all</div>
+      <div class="chat-grid" id="chatGrid"></div>
+      <div class="bcast-bar">
+        <input class="minput" id="masterInput" placeholder="Broadcast a message to all models..." onkeydown="if(event.key==='Enter')broadcast()">
+        <button class="bbtn" onclick="broadcast()">Send to all</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-compare" class="view">
+    <div class="compare-wrap">
+      <div class="sec-label">Context window comparison</div>
+      <div class="cmp-grid">
+        <div class="cmp-card"><div class="cmp-val">200k</div><div class="cmp-lbl">Claude 3.5 context</div></div>
+        <div class="cmp-card"><div class="cmp-val">128k</div><div class="cmp-lbl">GPT-4o context</div></div>
+        <div class="cmp-card"><div class="cmp-val">1M+</div><div class="cmp-lbl">Gemini Pro context</div></div>
+        <div class="cmp-card"><div class="cmp-val">128k</div><div class="cmp-lbl">Grok context</div></div>
+      </div>
+      <div class="sec-label" style="margin-top:20px">Reasoning benchmark score</div>
+      <div id="bars"></div>
+      <div class="sec-label" style="margin-top:24px">Feature matrix</div>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:12px">
+          <thead>
+            <tr style="color:var(--muted)">
+              <th style="text-align:left;padding:8px 10px;border-bottom:1px solid var(--border)">Model</th>
+              <th style="padding:8px;border-bottom:1px solid var(--border)">Vision</th>
+              <th style="padding:8px;border-bottom:1px solid var(--border)">Code</th>
+              <th style="padding:8px;border-bottom:1px solid var(--border)">Web search</th>
+              <th style="padding:8px;border-bottom:1px solid var(--border)">Free tier</th>
+            </tr>
+          </thead>
+          <tbody id="feat-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-prompts" class="view">
+    <div class="prompts-wrap">
+      <div class="sec-label">Quick prompts — click to broadcast to all chat models</div>
+      <div class="chips" id="promptChips"></div>
+      <div class="sec-label" style="margin-top:20px">Save a custom prompt</div>
+      <div class="add-row">
+        <input id="newPrompt" class="minput" placeholder="Type a custom prompt to save...">
+        <button class="bbtn" onclick="addPrompt()">Save</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>Built with ❤️ &nbsp;·&nbsp; <span id="footer-count">32</span> AI tools across 7 categories</footer>
+
+<script>
+const CATS=[
+  {id:'all',label:'All',emoji:'⚡'},
+  {id:'chat',label:'Chat & Reasoning',emoji:'💬'},
+  {id:'image',label:'Image',emoji:'🎨'},
+  {id:'video',label:'Video',emoji:'🎬'},
+  {id:'audio',label:'Audio',emoji:'🎙️'},
+  {id:'writing',label:'Writing',emoji:'✍️'},
+  {id:'productivity',label:'Productivity',emoji:'🚀'},
+];
+const COL={
+  chat:      {bg:'#7c6aff22',border:'#7c6aff66',text:'#b8afff',glow:'rgba(124,106,255,.12)'},
+  image:     {bg:'#ff6ac122',border:'#ff6ac166',text:'#ffb8e8',glow:'rgba(255,106,193,.12)'},
+  video:     {bg:'#ff4b6e22',border:'#ff4b6e66',text:'#ffb8c6',glow:'rgba(255,75,110,.12)'},
+  audio:     {bg:'#00e5c022',border:'#00e5c066',text:'#80fff0',glow:'rgba(0,229,192,.12)'},
+  writing:   {bg:'#ffb82222',border:'#ffb82266',text:'#ffe4a0',glow:'rgba(255,184,34,.12)'},
+  productivity:{bg:'#4dd0e122',border:'#4dd0e166',text:'#a0eeff',glow:'rgba(77,208,225,.12)'},
+};
+const TOOLS=[
+  {name:'ChatGPT',desc:'Conversational AI by OpenAI',cat:'chat',emoji:'💬',url:'https://chat.openai.com'},
+  {name:'GPT-4o',desc:'Latest multimodal model by OpenAI',cat:'chat',emoji:'🧠',url:'https://openai.com'},
+  {name:'Claude AI',desc:'Empathetic AI by Anthropic',cat:'chat',emoji:'🤖',url:'https://claude.ai'},
+  {name:'Gemini',desc:"Google's multimodal AI assistant",cat:'chat',emoji:'✨',url:'https://gemini.google.com'},
+  {name:'DeepSeek',desc:'Open-source reasoning model',cat:'chat',emoji:'🔍',url:'https://deepseek.com'},
+  {name:'Grok',desc:"xAI's witty real-time assistant",cat:'chat',emoji:'⚡',url:'https://grok.x.ai'},
+  {name:'MidJourney',desc:'High-quality image generation',cat:'image',emoji:'🎨',url:'https://midjourney.com'},
+  {name:'DALL-E',desc:'OpenAI image generation',cat:'image',emoji:'🖼️',url:'https://openai.com/dall-e'},
+  {name:'Freepik AI',desc:'AI-powered design assets',cat:'image',emoji:'🖌️',url:'https://freepik.com'},
+  {name:'ArtFlow',desc:'AI portrait & art creation',cat:'image',emoji:'🎭',url:'https://artflow.ai'},
+  {name:'Canva AI',desc:'AI-powered design platform',cat:'image',emoji:'🎀',url:'https://canva.com'},
+  {name:'Adobe Firefly',desc:'Adobe generative image AI',cat:'image',emoji:'🔥',url:'https://firefly.adobe.com'},
+  {name:'Runway',desc:'AI video generation & editing',cat:'video',emoji:'🎬',url:'https://runwayml.com'},
+  {name:'HeyGen',desc:'AI avatar video creation',cat:'video',emoji:'📹',url:'https://heygen.com'},
+  {name:'Fliki',desc:'Text to video & voice',cat:'video',emoji:'🎥',url:'https://fliki.ai'},
+  {name:'Invideo',desc:'AI video editor & maker',cat:'video',emoji:'▶️',url:'https://invideo.io'},
+  {name:'Pika',desc:'Instant AI video from text',cat:'video',emoji:'💫',url:'https://pika.art'},
+  {name:'ElevenLabs',desc:'Realistic AI voice synthesis',cat:'audio',emoji:'🎙️',url:'https://elevenlabs.io'},
+  {name:'Otter AI',desc:'AI meeting transcription',cat:'audio',emoji:'🦦',url:'https://otter.ai'},
+  {name:'Krisp',desc:'AI noise cancellation',cat:'audio',emoji:'🔇',url:'https://krisp.ai'},
+  {name:'Vocal Remover',desc:'Remove vocals from audio',cat:'audio',emoji:'🎵',url:'https://vocalremover.org'},
+  {name:'Suno',desc:'AI music generation',cat:'audio',emoji:'🎶',url:'https://suno.com'},
+  {name:'Jasper',desc:'AI marketing copy writer',cat:'writing',emoji:'✍️',url:'https://jasper.ai'},
+  {name:'WriteSonic',desc:'AI content generation',cat:'writing',emoji:'📝',url:'https://writesonic.com'},
+  {name:'Copy.ai',desc:'AI copywriting assistant',cat:'writing',emoji:'📋',url:'https://copy.ai'},
+  {name:'Notion AI',desc:'AI writing inside Notion',cat:'writing',emoji:'📓',url:'https://notion.so'},
+  {name:'Microsoft Copilot',desc:'AI across Microsoft 365',cat:'productivity',emoji:'🪄',url:'https://copilot.microsoft.com'},
+  {name:'ChatFuel',desc:'AI chatbot builder for business',cat:'productivity',emoji:'🤝',url:'https://chatfuel.com'},
+  {name:'Second Nature',desc:'AI sales training & coaching',cat:'productivity',emoji:'🏋️',url:'https://secondnature.ai'},
+  {name:'Hostinger AI',desc:'AI website builder & hosting',cat:'productivity',emoji:'🌐',url:'https://hostinger.com'},
+  {name:'Convertio',desc:'AI-powered file conversion',cat:'productivity',emoji:'🔄',url:'https://convertio.co'},
+  {name:'Brainly',desc:'AI homework helper for students',cat:'productivity',emoji:'📚',url:'https://brainly.com'},
+];
+const MODELS=[
+  {id:'claude',name:'Claude 3.5',sub:'Anthropic',color:'#7c6aff',abbr:'Cl',badge:'pro',score:94,vision:true,code:true,search:false,free:true,
+   replies:["Happy to help! Here's my take on that.","Great question — let me think through this carefully.","Sure! Here's what I'd suggest.","Let me break this down for you."]},
+  {id:'gpt4',name:'GPT-4o',sub:'OpenAI',color:'#4ade80',abbr:'G4',badge:'pro',score:91,vision:true,code:true,search:true,free:true,
+   replies:["Of course! Here's my analysis.","Absolutely, here's what I found.","That's a great prompt — here goes.","Happy to assist with this."]},
+  {id:'gemini',name:'Gemini Pro',sub:'Google',color:'#4fc3f7',abbr:'Ge',badge:'free',score:88,vision:true,code:true,search:true,free:true,
+   replies:["Based on my knowledge, here's what I found.","Interesting — let me provide an answer.","I'll do my best to help. Here goes.","Here's a useful response for you."]},
+  {id:'grok',name:'Grok',sub:'xAI',color:'#fbbf24',abbr:'Gr',badge:'api',score:83,vision:false,code:true,search:true,free:false,
+   replies:["Real-time answer incoming. Here's what I know.","With my live data access, here's the scoop.","Let me give you a witty and accurate reply.","Processing... here's my output."]},
+];
+
+let activeFilter='all';
+let customPrompts=['Explain this in simple terms','Write a Python function for','Summarize the key points of','Compare pros and cons of','Give me 5 creative ideas for','Debug this code:','Translate to Spanish:','Write an email about'];
+
+function switchView(name,el){
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+}
+
+(function buildFilters(){
+  const fe=document.getElementById('filters');
+  CATS.forEach(c=>{
+    const cnt=c.id==='all'?TOOLS.length:TOOLS.filter(t=>t.cat===c.id).length;
+    const btn=document.createElement('button');
+    btn.className='filter-btn'+(c.id==='all'?' active':'');
+    btn.innerHTML=c.emoji+' '+c.label+' <span class="fcnt">'+cnt+'</span>';
+    btn.onclick=()=>{activeFilter=c.id;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderDir();};
+    fe.appendChild(btn);
+  });
+})();
+
+function renderDir(){
+  const q=document.getElementById('search').value.toLowerCase().trim();
+  const sec=document.getElementById('sections');
+  const emp=document.getElementById('empty');
+  sec.innerHTML='';
+  const cats=activeFilter==='all'?CATS.slice(1):CATS.filter(c=>c.id===activeFilter);
+  let total=0;
+  cats.forEach((cat,ci)=>{
+    const filtered=TOOLS.filter(t=>t.cat===cat.id&&(!q||t.name.toLowerCase().includes(q)||t.desc.toLowerCase().includes(q)));
+    if(!filtered.length)return;
+    total+=filtered.length;
+    const lbl=document.createElement('div');lbl.className='sec-label';lbl.textContent=cat.emoji+' '+cat.label;sec.appendChild(lbl);
+    const grid=document.createElement('div');grid.className='grid';
+    filtered.forEach((t,i)=>{
+      const col=COL[t.cat]||COL.chat;
+      const a=document.createElement('a');
+      a.className='ai-card';a.href=t.url;a.target='_blank';a.rel='noopener noreferrer';
+      a.style.animationDelay=(ci*.05+i*.03).toFixed(2)+'s';
+      a.innerHTML='<div class="ai-logo" style="background:'+col.bg+'"><span style="font-size:24px;line-height:1">'+t.emoji+'</span></div><span class="ai-name">'+t.name+'</span><span class="ai-desc">'+t.desc+'</span><span class="ai-tag" style="background:'+col.bg+';border-color:'+col.border+';color:'+col.text+'">'+CATS.find(c=>c.id===t.cat).label+'</span>';
+      grid.appendChild(a);
+    });
+    sec.appendChild(grid);
+  });
+  emp.style.display=total===0?'block':'none';
+  document.getElementById('visible-count').textContent=total;
+}
+
+(function buildChat(){
+  const g=document.getElementById('chatGrid');
+  MODELS.forEach(m=>{
+    const card=document.createElement('div');card.className='chat-card';
+    card.innerHTML='<div class="chat-hdr"><div class="m-info"><div class="m-icon" style="background:'+m.color+'">'+m.abbr+'</div><div><div class="m-name">'+m.name+'</div><div class="m-sub">'+m.sub+'</div></div></div><span class="mbadge b-'+m.badge+'">'+m.badge.toUpperCase()+'</span></div><div class="chat-body" id="cb-'+m.id+'"><div class="msg a">Hi! I\'m '+m.name+'. Ask me anything.</div></div><div class="input-row"><textarea class="cinput" id="ci-'+m.id+'" rows="1" placeholder="Message '+m.name+'..." onkeydown="handleKey(event,\''+m.id+'\')"></textarea><button class="sbtn" onclick="sendTo(\''+m.id+'\')"><svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg></button></div>';
+    g.appendChild(card);
+    const ta=document.getElementById('ci-'+m.id);
+    ta.addEventListener('input',function(){this.style.height='auto';this.style.height=Math.min(this.scrollHeight,72)+'px';});
+  });
+})();
+
+function handleKey(e,mid){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendTo(mid);}}
+
+function sendTo(mid,text){
+  const inp=document.getElementById('ci-'+mid);
+  const msg=text||inp.value.trim();
+  if(!msg)return;
+  const cb=document.getElementById('cb-'+mid);
+  const model=MODELS.find(m=>m.id===mid);
+  addMsg(cb,'u',msg);
+  if(!text){inp.value='';inp.style.height='auto';}
+  const ty=document.createElement('div');ty.className='typing';ty.innerHTML='<span></span><span></span><span></span>';
+  cb.appendChild(ty);cb.scrollTop=cb.scrollHeight;
+  setTimeout(()=>{ty.remove();addMsg(cb,'a',model.replies[Math.floor(Math.random()*model.replies.length)]);},800+Math.random()*1200);
+}
+
+function addMsg(cb,role,text){
+  const d=document.createElement('div');d.className='msg '+role;d.textContent=text;cb.appendChild(d);cb.scrollTop=cb.scrollHeight;
+}
+
+function broadcast(){
+  const inp=document.getElementById('masterInput');
+  const msg=inp.value.trim();if(!msg)return;inp.value='';
+  MODELS.forEach(m=>sendTo(m.id,msg));
+}
+
+(function buildCompare(){
+  const bars=document.getElementById('bars');
+  MODELS.forEach(m=>{
+    const row=document.createElement('div');row.className='bar-row';
+    row.innerHTML='<div class="bar-lbl">'+m.name.split(' ')[0]+'</div><div class="bar-track"><div class="bar-fill" style="width:0%;background:'+m.color+'" data-v="'+m.score+'"></div></div><span class="bar-score">'+m.score+'</span>';
+    bars.appendChild(row);
+  });
+  setTimeout(()=>document.querySelectorAll('.bar-fill').forEach(b=>{b.style.width=b.dataset.v+'%';}),300);
+
+  const ft=document.getElementById('feat-table');
+  const tick='<span style="color:#4ade80;font-size:15px">&#10003;</span>';
+  const cross='<span style="color:#f87171;font-size:15px">&#10007;</span>';
+  MODELS.forEach(m=>{
+    const tr=document.createElement('tr');
+    tr.style.borderBottom='1px solid var(--border)';
+    tr.innerHTML='<td style="padding:8px 10px"><div style="display:flex;align-items:center;gap:7px"><div class="m-icon" style="background:'+m.color+';width:20px;height:20px;border-radius:5px;font-size:9px">'+m.abbr+'</div>'+m.name+'</div></td><td style="text-align:center;padding:8px">'+(m.vision?tick:cross)+'</td><td style="text-align:center;padding:8px">'+(m.code?tick:cross)+'</td><td style="text-align:center;padding:8px">'+(m.search?tick:cross)+'</td><td style="text-align:center;padding:8px">'+(m.free?tick:cross)+'</td>';
+    ft.appendChild(tr);
+  });
+})();
+
+function renderChips(){
+  const c=document.getElementById('promptChips');c.innerHTML='';
+  customPrompts.forEach(p=>{
+    const chip=document.createElement('button');chip.className='chip';chip.textContent=p;
+    chip.onclick=()=>{
+      document.getElementById('masterInput').value=p;
+      document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+      document.querySelectorAll('.nav-tab')[1].classList.add('active');
+      document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+      document.getElementById('view-chat').classList.add('active');
+    };
+    c.appendChild(chip);
+  });
+}
+renderChips();
+
+function addPrompt(){
+  const v=document.getElementById('newPrompt').value.trim();if(!v)return;
+  customPrompts.push(v);document.getElementById('newPrompt').value='';renderChips();
+}
+
+document.getElementById('total-count').textContent=TOOLS.length;
+document.getElementById('visible-count').textContent=TOOLS.length;
+document.getElementById('footer-count').textContent=TOOLS.length;
+renderDir();
+</script>
+</body>
+</html>
